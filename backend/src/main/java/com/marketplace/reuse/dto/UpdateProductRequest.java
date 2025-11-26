@@ -1,5 +1,6 @@
 package com.marketplace.reuse.dto;
 
+import com.marketplace.reuse.dto.CreateProductRequest.ImagePayload;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -17,7 +18,7 @@ public record UpdateProductRequest(
         @NotBlank String detail,
         String note,
         @NotNull @NotEmpty List<@NotBlank String> categoryCodes,
-        @NotNull @NotEmpty List<@Valid CreateProductRequest.ImagePayload> images
+        @NotNull @NotEmpty List<@Valid ImagePayload> images
 ) {
 }
 
