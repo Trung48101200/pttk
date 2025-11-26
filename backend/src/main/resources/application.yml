@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: reuse-marketplace
+  data:
+    mongodb:
+      # Thay <db_password> bằng mật khẩu MongoDB thật của bạn
+      # Lưu ý: cần có tên database trong URI (sau dấu / và trước dấu ?)
+      uri: mongodb+srv://trungham2004:trungham@pttk.grr9yz8.mongodb.net/reuse_marketplace?appName=pttk
+
