@@ -1,11 +1,20 @@
 export type Address = {
   street?: string;
   ward?: string;
+  wardCode?: string;
   district?: string;
+  districtCode?: string;
   city?: string;
+  cityCode?: string;
   province?: string;
   postalCode?: string;
   country?: string;
+};
+
+export type AdministrativeUnit = {
+  code: string;
+  name: string;
+  type: string;
 };
 
 export type UserProfile = {
@@ -52,6 +61,8 @@ export type PaymentSession = {
   buyerName: string;
   buyerEmail?: string;
   amount: number;
+  shippingFee?: number | null;
+  distanceKm?: number | null;
   status: "PENDING" | "PAID";
   qrContent: string;
   createdAt: string;

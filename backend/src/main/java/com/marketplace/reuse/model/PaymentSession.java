@@ -16,6 +16,8 @@ public class PaymentSession {
     private String buyerName;
     private String buyerEmail;
     private BigDecimal amount;
+    private BigDecimal shippingFee;
+    private Double distanceKm;
     private PaymentStatus status;
     private Instant createdAt;
     private Long buyerId;
@@ -69,6 +71,22 @@ public class PaymentSession {
 
     public Long getBuyerId() {
         return buyerId;
+    }
+
+    public BigDecimal getShippingFee() {
+        return shippingFee;
+    }
+
+    public void setShippingFee(BigDecimal shippingFee) {
+        this.shippingFee = shippingFee;
+    }
+
+    public Double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(Double distanceKm) {
+        this.distanceKm = distanceKm;
     }
 }
 

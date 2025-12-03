@@ -10,3 +10,9 @@ spring:
       # Lưu ý: cần có tên database trong URI (sau dấu / và trước dấu ?)
       uri: mongodb+srv://trungham2004:trungham@pttk.grr9yz8.mongodb.net/reuse_marketplace?appName=pttk
 
+google:
+  maps:
+    api:
+      key: ${GOOGLE_MAPS_API_KEY:}
+      # Để sử dụng, thêm biến môi trường GOOGLE_MAPS_API_KEY hoặc thay thế giá trị trên
+

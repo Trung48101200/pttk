@@ -3,9 +3,11 @@ package com.marketplace.reuse.service;
 import com.marketplace.reuse.dto.AuthResponse;
 import com.marketplace.reuse.dto.LoginRequest;
 import com.marketplace.reuse.dto.RegisterRequest;
+import com.marketplace.reuse.dto.UpdateAddressRequest;
 import com.marketplace.reuse.dto.UpdateBankInfoRequest;
 import com.marketplace.reuse.exception.BusinessException;
 import com.marketplace.reuse.exception.UnauthorizedException;
+import com.marketplace.reuse.model.Address;
 import com.marketplace.reuse.model.User;
 import com.marketplace.reuse.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -69,6 +71,35 @@ public class AuthService {
         User saved = userRepository.save(user);
         tokenStore.put(token, saved);
         return buildAuthResponse(saved, token);
+    }
+
+    public User updateAddress(String token, UpdateAddressRequest request) {
+        User user = requireUser(token);
+        Address address = new Address();
+        address.setStreet(request.street());
+        address.setWard(request.ward());
+        if (request.wardCode() != null && !request.wardCode().isBlank()) {
+            // Store ward code if provided (for future reference)
+        }
+        address.setDistrict(request.district());
+        if (request.districtCode() != null && !request.districtCode().isBlank()) {
+            // Store district code if provided
+        }
+        address.setCity(request.city());
+        if (request.cityCode() != null && !request.cityCode().isBlank()) {
+            // Store city code if provided
+        }
+        if (request.province() != null && !request.province().isBlank()) {
+            address.setProvince(request.province());
+        }
+        if (request.postalCode() != null && !request.postalCode().isBlank()) {
+            address.setPostalCode(request.postalCode());
+        }
+        address.setCountry("Vietnam");
+        user.setAddress(address);
+        User saved = userRepository.save(user);
+        tokenStore.put(token, saved);
+        return saved;
     }
 
     public User requireUser(String token) {

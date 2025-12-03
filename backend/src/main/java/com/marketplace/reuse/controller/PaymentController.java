@@ -1,8 +1,12 @@
 package com.marketplace.reuse.controller;
 
+import com.marketplace.reuse.dto.CalculateDistanceRequest;
+import com.marketplace.reuse.dto.CalculateDistanceResponse;
 import com.marketplace.reuse.dto.CreatePaymentSessionRequest;
 import com.marketplace.reuse.dto.PaymentSessionResponse;
 import com.marketplace.reuse.model.PaymentSession;
+import com.marketplace.reuse.model.Product;
+import com.marketplace.reuse.service.DistanceService;
 import com.marketplace.reuse.service.PaymentService;
 import com.marketplace.reuse.service.ProductService;
 import com.marketplace.reuse.service.AuthService;
@@ -19,11 +23,37 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final ProductService productService;
     private final AuthService authService;
+    private final DistanceService distanceService;
 
-    public PaymentController(PaymentService paymentService, ProductService productService, AuthService authService) {
+    public PaymentController(PaymentService paymentService, ProductService productService, AuthService authService,
+                             DistanceService distanceService) {
         this.paymentService = paymentService;
         this.productService = productService;
         this.authService = authService;
+        this.distanceService = distanceService;
+    }
+
+    @PostMapping("/distance")
+    public CalculateDistanceResponse calculateDistance(@RequestHeader("X-Auth-Token") String token,
+                                                       @Valid @RequestBody CalculateDistanceRequest request) {
+        var buyer = authService.requireUser(token);
+        Product product = productService.getOrThrow(request.productId());
+        if (buyer.getAddress() == null) {
+            return new CalculateDistanceResponse(null, null, "Vui lòng cập nhật địa chỉ giao hàng");
+        }
+        if (product.getSeller() == null || product.getSeller().getAddress() == null) {
+            return new CalculateDistanceResponse(null, null, "Người bán chưa cập nhật địa chỉ");
+        }
+        try {
+            Double distanceKm = distanceService.calculateDistance(
+                    product.getSeller().getAddress(),
+                    buyer.getAddress()
+            );
+            Long shippingFee = calculateShippingFee(distanceKm);
+            return new CalculateDistanceResponse(distanceKm, shippingFee, null);
+        } catch (Exception e) {
+            return new CalculateDistanceResponse(null, null, e.getMessage());
+        }
     }
 
     @PostMapping("/session")
@@ -50,10 +80,24 @@ public class PaymentController {
                 session.getBuyerName(),
                 session.getBuyerEmail(),
                 session.getAmount().doubleValue(),
+                session.getShippingFee() != null ? session.getShippingFee().doubleValue() : null,
+                session.getDistanceKm(),
                 session.getStatus(),
                 paymentService.buildQrContent(session),
                 session.getCreatedAt()
         );
+    }
+
+    private Long calculateShippingFee(Double distanceKm) {
+        if (distanceKm <= 5) {
+            return 12_000L;
+        } else if (distanceKm <= 20) {
+            return 30_000L;
+        } else if (distanceKm <= 100) {
+            return 50_000L;
+        } else {
+            return 100_000L;
+        }
     }
 }
 

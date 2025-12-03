@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { isAxiosError } from "axios";
 import api from "@/lib/api";
-import { CartItem, PaymentSession, User } from "@/lib/types";
+import { CartItem, PaymentSession, User, UserProfile } from "@/lib/types";
 import { notify } from "@/lib/notify";
 import { loadStoredAuth } from "@/lib/auth";
+import ShippingInfoDialog from "@/components/ShippingInfoDialog";
 
 export default function CartPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingItemId, setUpdatingItemId] = useState<number | null>(null);
@@ -20,11 +22,23 @@ export default function CartPage() {
   const [paymentSessions, setPaymentSessions] = useState<Record<number, PaymentSession>>({});
   const [purchaseMessages, setPurchaseMessages] = useState<Record<number, string>>({});
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [showShippingDialog, setShowShippingDialog] = useState(false);
+  const [pendingPaymentItem, setPendingPaymentItem] = useState<CartItem | null>(null);
+
+  const fetchUserProfile = async () => {
+    try {
+      const { data } = await api.get<UserProfile>("/api/users/me");
+      setUserProfile(data);
+    } catch (error) {
+      // Ignore if not logged in
+    }
+  };
 
   useEffect(() => {
     const stored = loadStoredAuth();
     if (stored) {
       setCurrentUser(stored);
+      fetchUserProfile();
       fetchCart();
     } else {
       setLoading(false);
@@ -81,20 +95,32 @@ export default function CartPage() {
     }
   };
 
-  const startPayment = async (item: CartItem) => {
-    if (!requireLogin("Vui lòng đăng nhập để tạo mã thanh toán")) return;
-    setStartingPaymentId(item.id);
+  const handleShippingConfirm = async () => {
+    if (!pendingPaymentItem) return;
+    setShowShippingDialog(false);
+    setStartingPaymentId(pendingPaymentItem.id);
     try {
       const { data } = await api.post<PaymentSession>("/api/payments/session", {
-        productId: item.product.id,
+        productId: pendingPaymentItem.product.id,
       });
-      setPaymentSessions((prev) => ({ ...prev, [item.id]: data }));
+      setPaymentSessions((prev) => ({ ...prev, [pendingPaymentItem.id]: data }));
       notify("Đã tạo mã VNPay. Quét QR để thanh toán.", "success");
     } catch (error) {
       notify(getErrorMessage(error, "Không thể tạo mã VNPay"), "error");
     } finally {
       setStartingPaymentId(null);
+      setPendingPaymentItem(null);
     }
+  };
+
+  const startPayment = (item: CartItem) => {
+    if (!requireLogin("Vui lòng đăng nhập để tạo mã thanh toán")) return;
+    if (!userProfile?.address) {
+      notify("Vui lòng cập nhật địa chỉ giao hàng trước khi thanh toán", "error");
+      return;
+    }
+    setPendingPaymentItem(item);
+    setShowShippingDialog(true);
   };
 
   const confirmPayment = async (itemId: number) => {
@@ -326,7 +352,7 @@ export default function CartPage() {
                         ? "Sản phẩm của bạn"
                         : startingPaymentId === selectedItem.id
                           ? "Đang tạo mã..."
-                          : "Thanh toán VNPay cho sản phẩm đã chọn"}
+                          : "Thanh toán cho sản phẩm đã chọn"}
                     </button>
 
                     {session && (
@@ -386,6 +412,20 @@ export default function CartPage() {
           )}
         </section>
       </div>
+
+      {pendingPaymentItem && (
+        <ShippingInfoDialog
+          isOpen={showShippingDialog}
+          onClose={() => {
+            setShowShippingDialog(false);
+            setPendingPaymentItem(null);
+          }}
+          product={pendingPaymentItem.product}
+          userProfile={userProfile}
+          onConfirm={handleShippingConfirm}
+          onUpdateAddress={fetchUserProfile}
+        />
+      )}
     </main>
   );
 }

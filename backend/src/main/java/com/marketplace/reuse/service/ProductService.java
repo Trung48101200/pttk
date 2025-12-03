@@ -5,7 +5,6 @@ import com.marketplace.reuse.dto.UpdateProductRequest;
 import com.marketplace.reuse.exception.BusinessException;
 import com.marketplace.reuse.exception.ResourceNotFoundException;
 import com.marketplace.reuse.model.Category;
-import com.marketplace.reuse.model.Category;
 import com.marketplace.reuse.model.Product;
 import com.marketplace.reuse.model.ProductCategory;
 import com.marketplace.reuse.model.ProductImage;

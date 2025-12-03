@@ -11,6 +11,8 @@ public record PaymentSessionResponse(
         String buyerName,
         String buyerEmail,
         Double amount,
+        Double shippingFee,
+        Double distanceKm,
         PaymentStatus status,
         String qrContent,
         Instant createdAt

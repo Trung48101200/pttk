@@ -1,0 +1,72 @@
+{
+  "provinces": [
+    {"code": "01", "name": "Hà Nội", "type": "Thành phố"},
+    {"code": "79", "name": "Hồ Chí Minh", "type": "Thành phố"},
+    {"code": "48", "name": "Đà Nẵng", "type": "Thành phố"},
+    {"code": "92", "name": "Cần Thơ", "type": "Thành phố"},
+    {"code": "31", "name": "Hải Phòng", "type": "Thành phố"}
+  ],
+  "districts": {
+    "01": [
+      {"code": "001", "name": "Quận Ba Đình", "type": "Quận"},
+      {"code": "002", "name": "Quận Hoàn Kiếm", "type": "Quận"},
+      {"code": "003", "name": "Quận Tây Hồ", "type": "Quận"},
+      {"code": "004", "name": "Quận Long Biên", "type": "Quận"},
+      {"code": "005", "name": "Quận Cầu Giấy", "type": "Quận"},
+      {"code": "006", "name": "Quận Đống Đa", "type": "Quận"},
+      {"code": "007", "name": "Quận Hai Bà Trưng", "type": "Quận"},
+      {"code": "008", "name": "Quận Hoàng Mai", "type": "Quận"},
+      {"code": "009", "name": "Quận Thanh Xuân", "type": "Quận"},
+      {"code": "016", "name": "Huyện Sóc Sơn", "type": "Huyện"},
+      {"code": "017", "name": "Huyện Đông Anh", "type": "Huyện"},
+      {"code": "018", "name": "Huyện Gia Lâm", "type": "Huyện"},
+      {"code": "019", "name": "Quận Nam Từ Liêm", "type": "Quận"},
+      {"code": "020", "name": "Huyện Thanh Trì", "type": "Huyện"},
+      {"code": "021", "name": "Quận Bắc Từ Liêm", "type": "Quận"},
+      {"code": "250", "name": "Huyện Mê Linh", "type": "Huyện"},
+      {"code": "268", "name": "Huyện Hà Đông", "type": "Huyện"},
+      {"code": "269", "name": "Thị xã Sơn Tây", "type": "Thị xã"},
+      {"code": "271", "name": "Huyện Ba Vì", "type": "Huyện"},
+      {"code": "272", "name": "Huyện Phúc Thọ", "type": "Huyện"},
+      {"code": "273", "name": "Huyện Đan Phượng", "type": "Huyện"},
+      {"code": "274", "name": "Huyện Hoài Đức", "type": "Huyện"},
+      {"code": "275", "name": "Huyện Quốc Oai", "type": "Huyện"},
+      {"code": "276", "name": "Huyện Thạch Thất", "type": "Huyện"},
+      {"code": "277", "name": "Huyện Chương Mỹ", "type": "Huyện"},
+      {"code": "278", "name": "Huyện Thanh Oai", "type": "Huyện"},
+      {"code": "279", "name": "Huyện Thường Tín", "type": "Huyện"},
+      {"code": "280", "name": "Huyện Phú Xuyên", "type": "Huyện"},
+      {"code": "281", "name": "Huyện Ứng Hòa", "type": "Huyện"},
+      {"code": "282", "name": "Huyện Mỹ Đức", "type": "Huyện"}
+    ],
+    "79": [
+      {"code": "760", "name": "Quận 1", "type": "Quận"},
+      {"code": "761", "name": "Quận 2", "type": "Quận"},
+      {"code": "762", "name": "Quận 3", "type": "Quận"},
+      {"code": "763", "name": "Quận 4", "type": "Quận"},
+      {"code": "764", "name": "Quận 5", "type": "Quận"},
+      {"code": "765", "name": "Quận 6", "type": "Quận"},
+      {"code": "766", "name": "Quận 7", "type": "Quận"},
+      {"code": "767", "name": "Quận 8", "type": "Quận"},
+      {"code": "768", "name": "Quận 9", "type": "Quận"},
+      {"code": "769", "name": "Quận 10", "type": "Quận"},
+      {"code": "770", "name": "Quận 11", "type": "Quận"},
+      {"code": "771", "name": "Quận 12", "type": "Quận"},
+      {"code": "772", "name": "Quận Bình Thạnh", "type": "Quận"},
+      {"code": "773", "name": "Quận Tân Bình", "type": "Quận"},
+      {"code": "774", "name": "Quận Tân Phú", "type": "Quận"},
+      {"code": "775", "name": "Quận Phú Nhuận", "type": "Quận"},
+      {"code": "776", "name": "Quận Gò Vấp", "type": "Quận"},
+      {"code": "777", "name": "Quận Bình Tân", "type": "Quận"},
+      {"code": "778", "name": "Huyện Củ Chi", "type": "Huyện"},
+      {"code": "783", "name": "Huyện Hóc Môn", "type": "Huyện"},
+      {"code": "784", "name": "Huyện Bình Chánh", "type": "Huyện"},
+      {"code": "785", "name": "Huyện Nhà Bè", "type": "Huyện"},
+      {"code": "786", "name": "Huyện Cần Giờ", "type": "Huyện"},
+      {"code": "784", "name": "Quận Thủ Đức", "type": "Quận"}
+    ]
+  }
+}
+
+
+

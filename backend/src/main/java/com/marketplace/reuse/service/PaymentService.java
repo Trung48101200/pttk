@@ -20,9 +20,12 @@ import java.util.UUID;
 public class PaymentService {
 
     private final PaymentSessionRepository paymentSessionRepository;
+    private final DistanceService distanceService;
 
-    public PaymentService(PaymentSessionRepository paymentSessionRepository) {
+    public PaymentService(PaymentSessionRepository paymentSessionRepository,
+                           DistanceService distanceService) {
         this.paymentSessionRepository = paymentSessionRepository;
+        this.distanceService = distanceService;
     }
 
     public PaymentSession createSession(CreatePaymentSessionRequest request, Product product, User buyer) {
@@ -35,18 +38,33 @@ public class PaymentService {
         if (product.getSeller() != null && product.getSeller().getId().equals(buyer.getId())) {
             throw new BusinessException("Bạn không thể mua sản phẩm do chính mình đăng");
         }
+        if (buyer.getAddress() == null) {
+            throw new BusinessException("Vui lòng cập nhật địa chỉ giao hàng trước khi thanh toán");
+        }
+        if (product.getSeller() == null || product.getSeller().getAddress() == null) {
+            throw new BusinessException("Người bán chưa cập nhật địa chỉ");
+        }
+        // Tính khoảng cách tự động (sử dụng OpenRouteService miễn phí hoặc Google Maps nếu có API key)
+        Double distanceKm = distanceService.calculateDistance(
+                product.getSeller().getAddress(),
+                buyer.getAddress()
+        );
         UUID id = UUID.randomUUID();
-        Long chargeAmount = calculateChargeAmount(product);
+        Long productAmount = calculateChargeAmount(product);
+        Long shippingFee = calculateShippingFee(distanceKm);
+        Long totalAmount = productAmount + shippingFee;
         PaymentSession session = new PaymentSession(
                 id,
                 product.getId(),
                 buyer.getFullName(),
                 buyer.getEmail(),
-                BigDecimal.valueOf(chargeAmount).setScale(0, RoundingMode.HALF_UP),
+                BigDecimal.valueOf(totalAmount).setScale(0, RoundingMode.HALF_UP),
                 PaymentStatus.PENDING,
                 Instant.now(),
                 buyer.getId()
         );
+        session.setShippingFee(BigDecimal.valueOf(shippingFee).setScale(0, RoundingMode.HALF_UP));
+        session.setDistanceKm(distanceKm);
         return paymentSessionRepository.save(session);
     }
 
@@ -92,6 +110,18 @@ public class PaymentService {
         long discount = Math.round(product.getPrice() * (saleoff / 100f));
         long finalAmount = product.getPrice() - discount;
         return Math.max(finalAmount, 0);
+    }
+
+    private Long calculateShippingFee(Double distanceKm) {
+        if (distanceKm <= 5) {
+            return 12_000L;
+        } else if (distanceKm <= 20) {
+            return 30_000L;
+        } else if (distanceKm <= 100) {
+            return 50_000L;
+        } else {
+            return 100_000L;
+        }
     }
 }
 

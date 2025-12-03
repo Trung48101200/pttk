@@ -1,6 +1,7 @@
 package com.marketplace.reuse.controller;
 
 import com.marketplace.reuse.dto.AuthResponse;
+import com.marketplace.reuse.dto.UpdateAddressRequest;
 import com.marketplace.reuse.dto.UpdateBankInfoRequest;
 import com.marketplace.reuse.model.User;
 import com.marketplace.reuse.service.AuthService;
@@ -30,5 +31,11 @@ public class UserController {
     public AuthResponse updateBankInfo(@RequestHeader("X-Auth-Token") String token,
                                        @Valid @RequestBody UpdateBankInfoRequest request) {
         return authService.updateBankInfo(token, request);
+    }
+
+    @PutMapping("/me/address")
+    public User updateAddress(@RequestHeader("X-Auth-Token") String token,
+                              @Valid @RequestBody UpdateAddressRequest request) {
+        return authService.updateAddress(token, request);
     }
 }

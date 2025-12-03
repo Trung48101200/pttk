@@ -4,9 +4,10 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import api from "@/lib/api";
-import { Product, User } from "@/lib/types";
+import { Address, Product, User, UserProfile } from "@/lib/types";
 import { notify, requestNotificationPermission } from "@/lib/notify";
 import { clearStoredAuth, loadStoredAuth, persistAuth } from "@/lib/auth";
+import AddressForm from "@/components/AddressForm";
 
 const initialRegisterForm = {
   fullName: "",
@@ -25,12 +26,23 @@ const initialLoginForm = {
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [registerForm, setRegisterForm] = useState(initialRegisterForm);
   const [loginForm, setLoginForm] = useState(initialLoginForm);
   const [authLoading, setAuthLoading] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [addingProductId, setAddingProductId] = useState<number | null>(null);
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [addressForm, setAddressForm] = useState<Address>({
+    street: "",
+    ward: "",
+    district: "",
+    city: "",
+    province: "",
+    postalCode: "",
+  });
+  const [updatingAddress, setUpdatingAddress] = useState(false);
 
   const loadProducts = async (keyword?: string) => {
     setLoadingProducts(true);
@@ -46,11 +58,24 @@ export default function Home() {
     }
   };
 
+  const fetchUserProfile = async () => {
+    try {
+      const { data } = await api.get<UserProfile>("/api/users/me");
+      setUserProfile(data);
+      if (data.address) {
+        setAddressForm(data.address);
+      }
+    } catch (error) {
+      notify(getErrorMessage(error, "Không thể tải thông tin người dùng"), "error");
+    }
+  };
+
   useEffect(() => {
     requestNotificationPermission();
     const stored = loadStoredAuth();
     if (stored) {
       setCurrentUser(stored);
+      fetchUserProfile();
     }
     loadProducts().catch(() => notify("Không thể tải sản phẩm", "error"));
   }, []);
@@ -85,11 +110,27 @@ export default function Home() {
       persistAuth(data);
       setCurrentUser(data);
       setLoginForm(initialLoginForm);
+      await fetchUserProfile();
       notify("Đăng nhập thành công", "success");
     } catch (error) {
       notify(getErrorMessage(error, "Đăng nhập thất bại"), "error");
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  const handleUpdateAddress = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setUpdatingAddress(true);
+    try {
+      await api.put("/api/users/me/address", addressForm);
+      await fetchUserProfile();
+      setShowAddressForm(false);
+      notify("Đã cập nhật địa chỉ thành công", "success");
+    } catch (error) {
+      notify(getErrorMessage(error, "Không thể cập nhật địa chỉ"), "error");
+    } finally {
+      setUpdatingAddress(false);
     }
   };
 
@@ -150,6 +191,60 @@ export default function Home() {
                     ? `Tài khoản ngân hàng: ${currentUser.bankAccountNumber} • ${currentUser.bankName ?? "Chưa rõ"}`
                     : "Chưa khai báo tài khoản ngân hàng. Hãy cập nhật trước khi đăng bán."}
                 </p>
+                <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-700">Địa chỉ giao hàng</p>
+                      {userProfile?.address ? (
+                        <p className="mt-1 text-sm text-slate-600">
+                          {[
+                            userProfile.address.street,
+                            userProfile.address.ward,
+                            userProfile.address.district,
+                            userProfile.address.city,
+                            userProfile.address.province,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-sm text-amber-600">Chưa cập nhật địa chỉ</p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (userProfile?.address) {
+                          setAddressForm(userProfile.address);
+                        }
+                        setShowAddressForm(!showAddressForm);
+                      }}
+                      className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                    >
+                      {showAddressForm ? "Ẩn" : userProfile?.address ? "Sửa địa chỉ" : "Thêm địa chỉ"}
+                    </button>
+                  </div>
+                  {showAddressForm && (
+                    <form onSubmit={handleUpdateAddress} className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                      <AddressForm address={addressForm} onChange={setAddressForm} />
+                      <div className="flex gap-3">
+                        <button
+                          type="submit"
+                          disabled={updatingAddress}
+                          className="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:opacity-50"
+                        >
+                          {updatingAddress ? "Đang lưu..." : "Lưu địa chỉ"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowAddressForm(false)}
+                          className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/sell"

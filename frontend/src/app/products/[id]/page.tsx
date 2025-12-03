@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { isAxiosError } from "axios";
 import api from "@/lib/api";
-import { PaymentSession, Product, User } from "@/lib/types";
+import { PaymentSession, Product, User, UserProfile } from "@/lib/types";
 import { notify } from "@/lib/notify";
 import { clearStoredAuth, loadStoredAuth } from "@/lib/auth";
+import ShippingInfoDialog from "@/components/ShippingInfoDialog";
 
 export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
@@ -17,17 +18,29 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [paymentSession, setPaymentSession] = useState<PaymentSession | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isSubmittingPurchase, setIsSubmittingPurchase] = useState(false);
   const [purchaseMessage, setPurchaseMessage] = useState("");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [showShippingDialog, setShowShippingDialog] = useState(false);
+
+  const fetchUserProfile = async () => {
+    try {
+      const { data } = await api.get<UserProfile>("/api/users/me");
+      setUserProfile(data);
+    } catch (error) {
+      // Ignore if not logged in
+    }
+  };
 
   useEffect(() => {
     const stored = loadStoredAuth();
     if (stored) {
       setCurrentUser(stored);
+      fetchUserProfile();
     }
     const loadProduct = async () => {
       setLoading(true);
@@ -71,13 +84,9 @@ export default function ProductDetailPage() {
     }
   };
 
-  const startPayment = async () => {
+  const handleShippingConfirm = async () => {
     if (!product) return;
-    if (!requireLogin("Đăng nhập để tạo mã VNPay")) return;
-    if (currentUser && product.seller?.id === currentUser.userId) {
-      notify("Bạn không thể mua sản phẩm của chính mình", "error");
-      return;
-    }
+    setShowShippingDialog(false);
     try {
       const { data } = await api.post<PaymentSession>("/api/payments/session", {
         productId: product.id,
@@ -87,6 +96,20 @@ export default function ProductDetailPage() {
     } catch (error) {
       notify(getErrorMessage(error, "Không tạo được mã VNPay"), "error");
     }
+  };
+
+  const startPayment = () => {
+    if (!product) return;
+    if (!requireLogin("Đăng nhập để tạo mã VNPay")) return;
+    if (currentUser && product.seller?.id === currentUser.userId) {
+      notify("Bạn không thể mua sản phẩm của chính mình", "error");
+      return;
+    }
+    if (!userProfile?.address) {
+      notify("Vui lòng cập nhật địa chỉ giao hàng trước khi thanh toán", "error");
+      return;
+    }
+    setShowShippingDialog(true);
   };
 
   const confirmPayment = async () => {
@@ -236,7 +259,7 @@ export default function ProductDetailPage() {
                 disabled={product.status !== "AVAILABLE"}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
               >
-                Tạo mã VNPay và thanh toán
+                Mua hàng
               </button>
             </div>
           </div>
@@ -315,6 +338,17 @@ export default function ProductDetailPage() {
           )}
         </div>
       </section>
+
+      {product && (
+        <ShippingInfoDialog
+          isOpen={showShippingDialog}
+          onClose={() => setShowShippingDialog(false)}
+          product={product}
+          userProfile={userProfile}
+          onConfirm={handleShippingConfirm}
+          onUpdateAddress={fetchUserProfile}
+        />
+      )}
     </main>
   );
 }
